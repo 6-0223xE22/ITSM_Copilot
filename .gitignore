@@ -119,3 +119,11 @@ yarn-error.log*
 
 #cache files
 .cache/
+
+# Cache and embeddings files
+backend/cache/cache/*.faiss
+backend/cache/cache/*.pkl
+backend/services/faiss_ticket_index/*.faiss
+backend/services/faiss_ticket_index/*.pkl
+backend/data/chromadb/**/*.bin
+faiss_index/*.faiss

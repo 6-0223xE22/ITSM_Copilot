@@ -25,7 +25,7 @@ const ChatPage: React.FC = () => {
             top: 16,
             left: sidebarVisible ? SIDEBAR_WIDTH + 8 : 16,
             zIndex: 1200,
-            backgroundColor: '#1a1a1a',
+            backgroundColor: '#ffffff',
             color: '#F15840',
             border: '1px solid #F15840',
             borderRadius: '8px',
@@ -34,7 +34,7 @@ const ChatPage: React.FC = () => {
             boxShadow: '0 4px 12px rgba(241, 88, 64, 0.3)',
             transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
             '&:hover': {
-              backgroundColor: '#2a2a2a',
+              backgroundColor: '#f8f9fa',
               transform: 'scale(1.05)',
               boxShadow: '0 6px 16px rgba(241, 88, 64, 0.4)',
             },

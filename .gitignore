@@ -115,3 +115,7 @@ yarn-error.log*
 
 # Jupyter Notebooks
 .ipynb_checkpoints
+
+
+#cache files
+.cache/

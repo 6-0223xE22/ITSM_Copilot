@@ -86,13 +86,28 @@ const DataTable: React.FC<DataTableProps> = ({ data, title = 'Data Table' }) => 
     if (typeof data === 'string') {
       try {
         const result = Papa.parse(data, { header: true });
-        return result.data as any[];
+        // Filter out any rows that are completely empty or have undefined values for all columns
+        return (result.data as any[]).filter(row => {
+          // Check if this is an empty row (all properties are empty or undefined)
+          const hasValues = Object.values(row).some(value => 
+            value !== undefined && value !== null && value !== ''
+          );
+          return hasValues;
+        });
       } catch (error) {
         console.error("Failed to parse CSV string:", error);
         return [];
       }
     }
-    return data || [];
+    // Filter out any undefined or empty rows from array data too
+    return Array.isArray(data) 
+      ? data.filter(row => {
+          if (!row) return false;
+          return Object.values(row).some(value => 
+            value !== undefined && value !== null && value !== ''
+          );
+        })
+      : [];
   }, [data]);
   
   // Generate columns from data

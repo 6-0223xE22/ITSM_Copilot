@@ -30,7 +30,7 @@ def get_linked_incidents(prb_number, csv_path = CSV_FILE_PATH) -> Optional[pd.Da
         df = pd.read_csv(csv_path, dtype=str)
         result = df[df['Linked Problem No.'] == str(prb_number)]
         if not result.empty:
-            return result
+            return result[['Number','Created Date', 'Priority', 'Close notes', 'Assignment group', 'Assigned to']]
         else:
             return None
     except Exception as e:
@@ -73,8 +73,9 @@ def problem_details_llm(prb_number: str)-> Optional[str]:
 
     prompt = f"""You will be provided with the details of a problem record. Your task is to present the information in a marked down format.
     Give a detailed description of the problem, including its status, priority, and any other relevant information.
-    Along with that analyse the problem details and provide a summary of the problem.
-
+    Along with that analyse the problem details and provide a summary of the problem including Impact Analysis, Recommendations.
+    If some field's information or data is missing or not available or not provided do not include it in the response.
+    For Business Duration,include number of days, hours, and minutes.
     Here are the details of the problem:
     {prb_details}
     Please provide the response in a structured format with headings and bullet points where appropriate.

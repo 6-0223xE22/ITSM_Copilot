@@ -147,9 +147,9 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ width, visible = true }) => {
         display: 'flex',
         flexDirection: 'column',
         borderRadius: 0,
-        borderRight: '1px solid #333',
-        backgroundColor: '#1a1a1a',
-        color: '#ffffff',
+        borderRight: '1px solid #e9ecef',
+        backgroundColor: '#ffffff',
+        color: '#333333',
         position: 'relative',
         overflow: 'hidden',
       }}
@@ -158,8 +158,8 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ width, visible = true }) => {
       <Box 
         sx={{ 
           p: 3, 
-          borderBottom: '1px solid #333', 
-          backgroundColor: '#1a1a1a',
+          borderBottom: '1px solid #e9ecef', 
+          backgroundColor: '#ffffff',
           position: 'sticky',
           top: 0,
           zIndex: 10,
@@ -178,11 +178,11 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ width, visible = true }) => {
             <Typography
               variant="h5"
               sx={{
-                fontWeight: 700,
-                color: '#FFFFFF',
-                fontSize: '1.5rem',
-                letterSpacing: '-0.5px',
-                fontFamily: 'system-ui, -apple-system, sans-serif',
+              fontWeight: 800,
+              color: '#082340',
+              fontSize: '1.5rem',
+              letterSpacing: '-0.5px',
+              fontFamily: 'Gotham, system-ui, -apple-system, sans-serif',
               }}
             >
               ITSM
@@ -190,11 +190,11 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ width, visible = true }) => {
             <Typography
               variant="h5"
               sx={{
-                fontWeight: 700,
-                color: '#F15840',
-                fontSize: '1.5rem',
-                letterSpacing: '-0.5px',
-                fontFamily: 'system-ui, -apple-system, sans-serif',
+              fontWeight: 800,
+              color: '#F15840',
+              fontSize: '1.5rem',
+              letterSpacing: '-0.5px',
+              fontFamily: 'Gotham, system-ui, -apple-system, sans-serif',
               }}
             >
               Co-Pilot
@@ -205,10 +205,10 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ width, visible = true }) => {
             onClick={logout}
             size="small"
             sx={{
-              color: '#b3b3b3',
+              color: '#666666',
               '&:hover': {
-                color: '#ffffff',
-                backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                color: '#F15840',
+                backgroundColor: 'rgba(241, 88, 64, 0.1)',
               },
             }}
             title={user?.email || "Logout"}
@@ -221,7 +221,7 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ width, visible = true }) => {
         <Typography 
           variant="body2" 
           sx={{ 
-            color: '#b3b3b3', 
+            color: '#666666', 
             mb: 2, 
             textAlign: 'center',
             fontSize: '0.8rem',
@@ -242,7 +242,7 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ width, visible = true }) => {
           sx={{ 
             mb: 2,
             py: 1.2,
-            backgroundColor: '#333333', // Updated to requested color
+            backgroundColor: '#082340', 
             color: '#ffffff',
             borderRadius: 2,
             fontWeight: 500,
@@ -251,13 +251,13 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ width, visible = true }) => {
             border: '1px solid transparent',
             transition: 'all 0.2s ease-in-out',
             '&:hover': {
-              backgroundColor: '#3c3c3c', // Slightly lighter on hover
+              backgroundColor: '#D14535',
               transform: 'translateY(-1px)',
-              boxShadow: '0 4px 12px rgba(51, 51, 51, 0.3)',
+              boxShadow: '0 4px 12px rgba(241, 88, 64, 0.3)',
             },
             '&:disabled': {
-              backgroundColor: '#444',
-              color: '#888',
+              backgroundColor: '#e0e0e0',
+              color: '#999999',
               transform: 'none',
               boxShadow: 'none',
             },
@@ -274,24 +274,24 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ width, visible = true }) => {
           onChange={(e) => setSearchTerm(e.target.value)}
           sx={{
             '& .MuiInputBase-input': {
-              color: '#ffffff',
+              color: '#333333',
               fontSize: '0.875rem',
             },
             '& .MuiInputBase-input::placeholder': {
-              color: '#b3b3b3',
+              color: '#999999',
               opacity: 1,
             },
             '& .MuiOutlinedInput-root': {
-              backgroundColor: '#2a2a2a',
+              backgroundColor: '#f8f9fa',
               borderRadius: 1.5,
               '& fieldset': {
-                borderColor: '#444',
+                borderColor: '#e9ecef',
               },
               '&:hover fieldset': {
-                borderColor: '#333333', // Updated to requested color
+                borderColor: '#F15840',
               },
               '&.Mui-focused fieldset': {
-                borderColor: '#333333', // Updated to requested color
+                borderColor: '#F15840',
               },
             },
           }}
@@ -307,14 +307,14 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ width, visible = true }) => {
             width: '8px',
           },
           '&::-webkit-scrollbar-track': {
-            backgroundColor: '#2a2a2a',
+            backgroundColor: '#f8f9fa',
           },
           '&::-webkit-scrollbar-thumb': {
-            backgroundColor: '#333333', // Updated to requested color
+            backgroundColor: 'rgba(241, 88, 64, 0.2)',
             borderRadius: '4px',
           },
           '&::-webkit-scrollbar-thumb:hover': {
-            backgroundColor: '#3c3c3c', // Slightly lighter on hover
+            backgroundColor: 'rgba(241, 88, 64, 0.4)',
           },
         }}
       >
@@ -329,17 +329,17 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ width, visible = true }) => {
                   mx: 1,
                   mb: 0.5,
                   borderRadius: 1,
-                  color: '#ffffff',
+                  color: '#333333',
                   transition: 'all 0.2s ease-in-out',
                   '&.Mui-selected': {
-                    backgroundColor: '#333333', // Updated to requested color
-                    color: '#FFFFFF',
+                    backgroundColor: '#f8f9fa',
+                    color: '#082340',
                     '&:hover': {
-                      backgroundColor: '#3c3c3c', // Slightly lighter on hover
+                      backgroundColor: '#f1f3f5',
                     },
                   },
                   '&:hover': {
-                    backgroundColor: '#2a2a2a',
+                    backgroundColor: '#f8f9fa',
                   },
                 }}
               >
@@ -350,11 +350,11 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ width, visible = true }) => {
                     noWrap: true,
                     fontSize: '0.9rem',
                     fontWeight: selectedChat?.id === chat.id ? 'bold' : 'normal',
-                    color: selectedChat?.id === chat.id ? '#FFFFFF' : '#ffffff',
+                    color: selectedChat?.id === chat.id ? '#082340' : '#333333',
                   }}
                   secondaryTypographyProps={{
                     fontSize: '0.75rem',
-                    color: selectedChat?.id === chat.id ? '#FFFFFF' : '#b3b3b3',
+                    color: selectedChat?.id === chat.id ? '#082340' : '#666666',
                   }}
                 />
                 <IconButton
@@ -362,9 +362,9 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ width, visible = true }) => {
                   onClick={(e) => handleContextMenu(e, chat)}
                   sx={{ 
                     ml: 1,
-                    color: selectedChat?.id === chat.id ? '#FFFFFF' : '#b3b3b3',
+                    color: selectedChat?.id === chat.id ? '#082340' : '#666666',
                     '&:hover': {
-                      backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                      backgroundColor: 'rgba(241, 88, 64, 0.1)',
                     },
                   }}
                 >
@@ -375,7 +375,7 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ width, visible = true }) => {
           ))}
           {filteredChats.length === 0 && (
             <Box sx={{ p: 3, textAlign: 'center' }}>
-              <Typography sx={{ color: '#b3b3b3', fontSize: '0.9rem' }}>
+              <Typography sx={{ color: '#666666', fontSize: '0.9rem' }}>
                 No chats found
               </Typography>
             </Box>
@@ -390,9 +390,10 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ width, visible = true }) => {
         onClose={handleCloseContextMenu}
         PaperProps={{
           sx: {
-            backgroundColor: '#2a2a2a',
-            color: '#ffffff',
-            border: '1px solid #444',
+            backgroundColor: '#ffffff',
+            color: '#333333',
+            border: '1px solid #e9ecef',
+            boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
           },
         }}
       >
@@ -404,11 +405,11 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ width, visible = true }) => {
           }}
           sx={{
             '&:hover': {
-              backgroundColor: '#3a3a3a',
+              backgroundColor: '#f8f9fa',
             },
           }}
         >
-          <EditIcon sx={{ mr: 1, color: '#b3b3b3' }} fontSize="small" />
+          <EditIcon sx={{ mr: 1, color: '#666666' }} fontSize="small" />
           Rename
         </MenuItem>
         <MenuItem
@@ -420,7 +421,7 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ width, visible = true }) => {
           sx={{ 
             color: '#ff6b6b',
             '&:hover': {
-              backgroundColor: '#3a3a3a',
+              backgroundColor: '#f8f9fa',
             },
           }}
         >
@@ -435,12 +436,13 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ width, visible = true }) => {
         onClose={handleRenameCancel}
         PaperProps={{
           sx: {
-            backgroundColor: '#2a2a2a',
-            color: '#ffffff',
+            backgroundColor: '#ffffff',
+            color: '#333333',
+            boxShadow: '0 4px 20px rgba(0,0,0,0.1)',
           },
         }}
       >
-        <DialogTitle sx={{ color: '#ffffff' }}>Rename Chat</DialogTitle>
+        <DialogTitle sx={{ color: '#082340' }}>Rename Chat</DialogTitle>
         <DialogContent>
           <TextField
             autoFocus
@@ -457,21 +459,21 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ width, visible = true }) => {
             }}
             sx={{
               '& .MuiInputLabel-root': {
-                color: '#b3b3b3',
+                color: '#666666',
               },
               '& .MuiInputBase-input': {
-                color: '#ffffff',
+                color: '#333333',
               },
               '& .MuiOutlinedInput-root': {
-                backgroundColor: '#1a1a1a',
+                backgroundColor: '#f8f9fa',
                 '& fieldset': {
-                  borderColor: '#444',
+                  borderColor: '#e9ecef',
                 },
                 '&:hover fieldset': {
-                  borderColor: '#333333', // Updated to requested color
+                  borderColor: '#F15840',
                 },
                 '&.Mui-focused fieldset': {
-                  borderColor: '#333333', // Updated to requested color
+                  borderColor: '#F15840',
                 },
               },
             }}
@@ -480,7 +482,7 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ width, visible = true }) => {
         <DialogActions>
           <Button 
             onClick={handleRenameCancel}
-            sx={{ color: '#b3b3b3' }}
+            sx={{ color: '#666666' }}
           >
             Cancel
           </Button>
@@ -488,9 +490,9 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ width, visible = true }) => {
             onClick={handleRenameSubmit} 
             variant="contained"
             sx={{
-              backgroundColor: '#333333', // Updated to requested color
+              backgroundColor: '#F15840',
               '&:hover': {
-                backgroundColor: '#3c3c3c', // Slightly lighter on hover
+                backgroundColor: '#D14535',
               },
             }}
           >
@@ -505,21 +507,22 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ width, visible = true }) => {
         onClose={handleDeleteCancel}
         PaperProps={{
           sx: {
-            backgroundColor: '#2a2a2a',
-            color: '#ffffff',
+            backgroundColor: '#ffffff',
+            color: '#333333',
+            boxShadow: '0 4px 20px rgba(0,0,0,0.1)',
           },
         }}
       >
-        <DialogTitle sx={{ color: '#ffffff' }}>Delete Chat</DialogTitle>
+        <DialogTitle sx={{ color: '#082340' }}>Delete Chat</DialogTitle>
         <DialogContent>
-          <DialogContentText sx={{ color: '#b3b3b3' }}>
+          <DialogContentText sx={{ color: '#666666' }}>
             Are you sure you want to delete "{deletingChat?.name}"? This action cannot be undone.
           </DialogContentText>
         </DialogContent>
         <DialogActions>
           <Button 
             onClick={handleDeleteCancel}
-            sx={{ color: '#b3b3b3' }}
+            sx={{ color: '#666666' }}
           >
             Cancel
           </Button>

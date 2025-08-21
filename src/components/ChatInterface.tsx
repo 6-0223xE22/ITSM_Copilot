@@ -143,7 +143,7 @@ const ChatInterface: React.FC = () => {
           display: 'flex',
           flexDirection: 'column',
           height: '100vh',
-          backgroundColor: '#1a1a1a',
+          backgroundColor: '#ffffff',
           position: 'relative',
           overflow: 'hidden',
         }}
@@ -168,7 +168,7 @@ const ChatInterface: React.FC = () => {
                 position: 'absolute',
                 width: '3px',
                 height: '3px',
-                backgroundColor: i % 3 === 0 ? '#10a37f' : i % 3 === 1 ? '#06b6d4' : '#8b5cf6',
+                backgroundColor: i % 3 === 0 ? '#F15840' : i % 3 === 1 ? '#ff6b54' : '#082340',
                 borderRadius: '50%',
                 opacity: 0.4,
                 animation: `floatParticle${i} ${6 + i * 1.5}s ease-in-out infinite`,
@@ -187,9 +187,9 @@ const ChatInterface: React.FC = () => {
               width: '200%',
               height: '200%',
               background: `
-                radial-gradient(circle at 20% 50%, rgba(16, 163, 127, 0.08) 0%, transparent 50%),
-                radial-gradient(circle at 80% 20%, rgba(6, 182, 212, 0.06) 0%, transparent 50%),
-                radial-gradient(circle at 40% 80%, rgba(139, 92, 246, 0.04) 0%, transparent 50%)
+                radial-gradient(circle at 20% 50%, rgba(241, 88, 64, 0.04) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(8, 35, 64, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(241, 88, 64, 0.02) 0%, transparent 50%)
               `,
               animation: 'rotateGradient 25s linear infinite',
             }}
@@ -204,8 +204,8 @@ const ChatInterface: React.FC = () => {
               right: 0,
               bottom: 0,
               backgroundImage: `
-                linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px)
+                linear-gradient(rgba(8, 35, 64, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(8, 35, 64, 0.03) 1px, transparent 1px)
               `,
               backgroundSize: '60px 60px',
               animation: 'gridMove 20s linear infinite',
@@ -231,7 +231,7 @@ const ChatInterface: React.FC = () => {
             variant="h4"
             className="fade-in"
             sx={{
-              color: '#ffffff',
+              color: '#082340',
               fontWeight: 600,
               mb: 1,
               fontSize: { xs: '1.75rem', md: '2rem' },
@@ -244,20 +244,20 @@ const ChatInterface: React.FC = () => {
             variant="h5"
             className="slide-up"
             sx={{
-              color: '#ffffff',
+              color: '#082340',
               fontWeight: 500,
               mb: 1,
               fontSize: { xs: '1.25rem', md: '1.5rem' },
             }}
           >
-            Welcome to <span style={{ color: '#FFFFFF', fontWeight: 700 }}>ITSM </span><span style={{ color: '#F15840', fontWeight: 700 }}>Co-Pilot</span>!
+            Welcome to <span style={{ color: '#082340', fontWeight: 700 }}>ITSM </span><span style={{ color: '#F15840', fontWeight: 700 }}>Co-Pilot</span>!
           </Typography>
           
           <Typography
             variant="body1"
             className="fade-in"
             sx={{
-              color: '#b3b3b3',
+              color: '#555555',
               mb: 3,
               fontWeight: 400,
               animation: 'fadeIn 0.8s ease-out 0.5s both',
@@ -286,8 +286,8 @@ const ChatInterface: React.FC = () => {
           onClick={() => handlePredefinedQuery(action.query)}
           sx={{
             p: 2,
-            backgroundColor: '#2a2a2a',
-            border: '1px solid #404040',
+            backgroundColor: '#f8f9fa',
+            border: '1px solid #e9ecef',
             borderRadius: 2,
             cursor: 'pointer',
             transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
@@ -296,10 +296,10 @@ const ChatInterface: React.FC = () => {
             overflow: 'hidden',
             minHeight: '100px',
             '&:hover': {
-              backgroundColor: '#333333',
+              backgroundColor: '#ffffff',
               borderColor: action.color,
               transform: 'translateY(-2px)',
-              boxShadow: `0 8px 20px ${action.color}25`,
+              boxShadow: `0 8px 20px ${action.color}20`,
             },
             '&::before': {
               content: '""',
@@ -337,7 +337,7 @@ const ChatInterface: React.FC = () => {
               <Typography
                 variant="subtitle2"
                 sx={{
-            color: '#ffffff',
+            color: '#082340',
             fontWeight: 600,
             fontSize: '0.9rem',
             lineHeight: 1.3,
@@ -349,7 +349,7 @@ const ChatInterface: React.FC = () => {
               <Typography
                 variant="caption"
                 sx={{
-            color: '#b3b3b3',
+            color: '#555555',
             fontSize: '0.75rem',
             lineHeight: 1.4,
             display: '-webkit-box',
@@ -412,7 +412,7 @@ const ChatInterface: React.FC = () => {
             <Typography
               variant="h6"
               sx={{
-                color: '#ffffff',
+                color: '#082340',
                 mb: 2,
                 textAlign: 'center',
                 fontWeight: 500,
@@ -429,17 +429,17 @@ const ChatInterface: React.FC = () => {
                 display: 'flex',
                 gap: 1.5,
                 alignItems: 'flex-end',
-                backgroundColor: '#2a2a2a',
+                backgroundColor: '#f8f9fa',
                 borderRadius: 2,
                 p: 1.25,
-                border: '1px solid #404040',
+                border: '1px solid #e9ecef',
                 transition: 'all 0.3s ease',
                 '&:hover': {
-                  borderColor: '#606060',
+                  borderColor: '#ced4da',
                 },
                 '&:focus-within': {
-                  borderColor: '#10a37f',
-                  boxShadow: '0 0 0 3px rgba(16, 163, 127, 0.1)',
+                  borderColor: '#F15840',
+                  boxShadow: '0 0 0 3px rgba(241, 88, 64, 0.1)',
                 },
               }}
             >
@@ -458,7 +458,7 @@ const ChatInterface: React.FC = () => {
                 }}
                 sx={{
                   '& .MuiInputBase-input': {
-                    color: '#ffffff',
+                    color: '#333333',
                     fontSize: '0.9rem',
                     lineHeight: 1.4,
                     padding: '8px 0',
@@ -521,7 +521,7 @@ const ChatInterface: React.FC = () => {
             <Typography
               variant="body2"
               sx={{
-                color: '#888888',
+                color: '#666666',
                 textAlign: 'center',
                 mt: 2,
                 fontSize: '0.875rem',
@@ -547,7 +547,7 @@ const ChatInterface: React.FC = () => {
         height: '100vh',
         minHeight: '100vh',
         maxHeight: '100vh',
-        backgroundColor: '#1a1a1a',
+        backgroundColor: '#ffffff',
         position: 'relative',
         overflow: 'hidden',
       }}
@@ -573,8 +573,8 @@ const ChatInterface: React.FC = () => {
             right: 0,
             bottom: 0,
             backgroundImage: `
-              linear-gradient(rgba(16, 163, 127, 0.08) 1px, transparent 1px),
-              linear-gradient(90deg, rgba(16, 163, 127, 0.08) 1px, transparent 1px)
+              linear-gradient(rgba(241, 88, 64, 0.04) 1px, transparent 1px),
+              linear-gradient(90deg, rgba(241, 88, 64, 0.04) 1px, transparent 1px)
             `,
             backgroundSize: '40px 40px',
             opacity: 0.4,
@@ -591,13 +591,13 @@ const ChatInterface: React.FC = () => {
               position: 'absolute',
               width: i % 2 === 0 ? '3px' : '2px',
               height: i % 2 === 0 ? '3px' : '2px',
-              backgroundColor: i % 3 === 0 ? '#10a37f' : i % 3 === 1 ? '#06b6d4' : '#8b5cf6',
+              backgroundColor: i % 3 === 0 ? '#F15840' : i % 3 === 1 ? '#ff6b54' : '#082340',
               borderRadius: '50%',
-              opacity: 0.6,
+              opacity: 0.4,
               animation: `floatParticle${i % 4} ${8 + i * 1.5}s ease-in-out infinite`,
               left: `${10 + i * 11}%`,
               top: `${15 + (i * 12) % 70}%`,
-              boxShadow: `0 0 ${i % 2 === 0 ? '6px' : '4px'} rgba(16, 163, 127, 0.3)`,
+              boxShadow: `0 0 ${i % 2 === 0 ? '6px' : '4px'} rgba(241, 88, 64, 0.2)`,
             }}
           />
         ))}
@@ -611,9 +611,9 @@ const ChatInterface: React.FC = () => {
             width: '180%',
             height: '180%',
             background: `
-              radial-gradient(circle at 25% 25%, rgba(16, 163, 127, 0.12) 0%, transparent 40%),
-              radial-gradient(circle at 75% 75%, rgba(6, 182, 212, 0.08) 0%, transparent 35%),
-              radial-gradient(circle at 50% 100%, rgba(139, 92, 246, 0.06) 0%, transparent 30%)
+              radial-gradient(circle at 25% 25%, rgba(241, 88, 64, 0.05) 0%, transparent 40%),
+              radial-gradient(circle at 75% 75%, rgba(8, 35, 64, 0.04) 0%, transparent 35%),
+              radial-gradient(circle at 50% 100%, rgba(241, 88, 64, 0.03) 0%, transparent 30%)
             `,
             animation: 'waveFlow 35s ease-in-out infinite',
             pointerEvents: 'none',
@@ -632,9 +632,9 @@ const ChatInterface: React.FC = () => {
               conic-gradient(
                 from 0deg at 50% 50%,
                 transparent 0deg,
-                rgba(16, 163, 127, 0.05) 90deg,
+                rgba(241, 88, 64, 0.03) 90deg,
                 transparent 180deg,
-                rgba(6, 182, 212, 0.04) 270deg,
+                rgba(8, 35, 64, 0.02) 270deg,
                 transparent 360deg
               )
             `,
@@ -651,8 +651,8 @@ const ChatInterface: React.FC = () => {
           severity="error"
           sx={{
             m: 2,
-            backgroundColor: '#2a2a2a',
-            color: '#ffffff',
+            backgroundColor: '#fff8f8',
+            color: '#d32f2f',
             '& .MuiAlert-icon': {
               color: '#ef4444',
             },
@@ -683,14 +683,14 @@ const ChatInterface: React.FC = () => {
             width: '8px',
           },
           '&::-webkit-scrollbar-track': {
-            background: 'rgba(241, 88, 64, 0.1)',
+            background: 'rgba(241, 88, 64, 0.05)',
             borderRadius: '4px',
           },
           '&::-webkit-scrollbar-thumb': {
-            background: 'rgba(241, 88, 64, 0.4)',
+            background: 'rgba(241, 88, 64, 0.2)',
             borderRadius: '4px',
             '&:hover': {
-              background: 'rgba(241, 88, 64, 0.6)',
+              background: 'rgba(241, 88, 64, 0.4)',
             },
           },
         }}
@@ -706,11 +706,11 @@ const ChatInterface: React.FC = () => {
               textAlign: 'center',
             }}
           >
-            <BotIcon sx={{ fontSize: 50, color: '#404040', mb: 1.5 }} />
-            <Typography variant="h6" sx={{ color: '#ffffff', mb: 0.75, fontSize: '1.1rem' }}>
+            <BotIcon sx={{ fontSize: 50, color: '#cccccc', mb: 1.5 }} />
+            <Typography variant="h6" sx={{ color: '#082340', mb: 0.75, fontSize: '1.1rem' }}>
               How can I help you today?
             </Typography>
-            <Typography variant="body2" sx={{ color: '#b3b3b3', fontSize: '0.85rem' }}>
+            <Typography variant="body2" sx={{ color: '#666666', fontSize: '0.85rem' }}>
               I'm here to assist with your IT service needs
             </Typography>
           </Box>
@@ -733,14 +733,14 @@ const ChatInterface: React.FC = () => {
                 gap: 1.5,
                 px: 2,
                 py: 1.5,
-                backgroundColor: '#2a2a2a',
+                backgroundColor: '#f8f9fa',
                 borderRadius: 1.5,
-                border: '1px solid #404040',
+                border: '1px solid #e9ecef',
               }}
             >
-              <CircularProgress size={14} sx={{ color: '#10a37f' }} />
-              <Typography variant="body2" sx={{ color: '#b3b3b3', fontSize: '0.85rem' }}>
-                Thinking...
+              <CircularProgress size={14} sx={{ color: '#F15840' }} />
+              <Typography variant="body2" sx={{ color: '#666666', fontSize: '0.85rem' }}>
+                Processing...
               </Typography>
             </Box>
           </Box>
@@ -752,7 +752,7 @@ const ChatInterface: React.FC = () => {
         p: 0.5, 
         pb: 1, 
         mt: 'auto', 
-        borderTop: '1px solid #404040', 
+        borderTop: '1px solid #e9ecef', 
         zIndex: 1,
         position: 'sticky',
         bottom: 0,
@@ -767,17 +767,17 @@ const ChatInterface: React.FC = () => {
             alignItems: 'flex-end',
             maxWidth: 600,
             mx: 'auto',
-            backgroundColor: '#2a2a2a',
+            backgroundColor: '#f8f9fa',
             borderRadius: 2,
             p: 1.25,
-            border: '1px solid #404040',
+            border: '1px solid #e9ecef',
             transition: 'all 0.3s ease',
             '&:hover': {
-              borderColor: '#606060',
+              borderColor: '#ced4da',
             },
             '&:focus-within': {
-              borderColor: '#10a37f',
-              boxShadow: '0 0 0 3px rgba(16, 163, 127, 0.1)',
+              borderColor: '#F15840',
+              boxShadow: '0 0 0 3px rgba(241, 88, 64, 0.1)',
             },
           }}
         >
@@ -796,7 +796,7 @@ const ChatInterface: React.FC = () => {
             }}
             sx={{
               '& .MuiInputBase-input': {
-                color: '#ffffff',
+                color: '#333333',
                 fontSize: '0.9rem',
                 lineHeight: 1.4,
                 padding: '8px 0',
@@ -830,8 +830,8 @@ const ChatInterface: React.FC = () => {
               size="medium"
               startIcon={loading ? <CircularProgress size={14} color="inherit" /> : <SendIcon />}
               sx={{
-                backgroundColor: inputMessage.trim() && !loading ? '#10a37f' : '#404040',
-                color: inputMessage.trim() && !loading ? '#ffffff' : '#b3b3b3',
+                backgroundColor: inputMessage.trim() && !loading ? '#F15840' : '#e0e0e0',
+                color: inputMessage.trim() && !loading ? '#ffffff' : '#999999',
                 minWidth: 100,
                 height: 40,
                 borderRadius: 1.5,
@@ -839,9 +839,9 @@ const ChatInterface: React.FC = () => {
                 textTransform: 'none',
                 transition: 'all 0.3s ease',
                 '&:hover': {
-                  backgroundColor: inputMessage.trim() && !loading ? '#0e8a6f' : '#404040',
+                  backgroundColor: inputMessage.trim() && !loading ? '#D14535' : '#e0e0e0',
                   transform: inputMessage.trim() && !loading ? 'translateY(-1px)' : 'none',
-                  boxShadow: inputMessage.trim() && !loading ? '0 4px 12px rgba(16, 163, 127, 0.3)' : 'none',
+                  boxShadow: inputMessage.trim() && !loading ? '0 4px 12px rgba(241, 88, 64, 0.3)' : 'none',
                 },
                 '&:disabled': {
                   backgroundColor: '#404040',

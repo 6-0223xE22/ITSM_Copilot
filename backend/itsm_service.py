@@ -47,24 +47,34 @@ class ITSMCoPilotService:
                 # Ensure we're returning a string, not a dict
                 if isinstance(error_message, dict):
                     import json
-                    return json.dumps(error_message), "text"
-                return error_message, "text"
+                    return json.dumps({"text": "Error: " + json.dumps(error_message), "content_type": "text"}), "text"
+                return {"text": error_message, "content_type": "text"}, "text"
         except Exception as e:
             import logging
+            import json
             logging.error(f"Error in generate_response: {str(e)}")
-            return f"An error occurred while processing your request: {str(e)}", "text"
+            error_msg = f"An error occurred while processing your request: {str(e)}"
+            return json.dumps({"text": error_msg, "content_type": "text"}), "text"
         
         # Process based on return_type - but always return "text" as the content_type
         if return_type == "text" or return_type == "markdown":
             # Simple text or markdown response - treat as text
             answer = orchestrator_response.get("answer", "")
             # Check if the answer is wrapped in code fences and remove them
-            if answer.startswith("```") and answer.endswith("```"):
-                # Find the first newline to skip the language identifier line
-                first_newline = answer.find("\n")
-                if first_newline > 0:
-                    # Remove opening fence line and closing fence
-                    answer = answer[first_newline:].rstrip("```").strip()
+            if isinstance(answer, str):
+                if answer.startswith("```") and "```" in answer[3:]:
+                    # Find the first newline to skip the language identifier line
+                    first_newline = answer.find("\n")
+                    if first_newline > 0:
+                        # Remove opening fence line and closing fence
+                        answer = answer[first_newline:].rstrip("```").strip()
+                
+                # Check if the content is markdown and set proper content type
+                if return_type == "markdown":
+                    import json
+                    # Return as a JSON object with text key containing the markdown
+                    return json.dumps({"text": answer, "content_type": "markdown"}), "text"
+                    
             return answer, "text"  # Always use "text" content_type
         
         elif return_type == "csv" or return_type == "markdown_and_csv":
@@ -73,20 +83,32 @@ class ITSMCoPilotService:
             csv_data = orchestrator_response.get("csv", "")
             count_message = orchestrator_response.get("count_message", "")
             
+            # Clean up markdown if present
+            if isinstance(answer, str):
+                if answer.startswith("```") and "```" in answer[3:]:
+                    # Find the first newline to skip the language identifier line
+                    first_newline = answer.find("\n")
+                    if first_newline > 0:
+                        # Remove opening fence line and closing fence
+                        answer = answer[first_newline:].rstrip("```").strip()
+            
             # Prepare the combined response
             text_part = f"{answer}\n\n{count_message}" if count_message else answer
             
             # Convert to JSON and return as text type
+            import json
             content = {
                 "text": text_part,
-                "csv": csv_data
+                "csv": csv_data,
+                "content_type": "markdown" if return_type == "markdown_and_csv" else "text"
             }
-            import json
             return json.dumps(content), "text"  # Always use "text" content_type
         
         else:
             # Default fallback
-            return orchestrator_response.get("answer", ""), "text"
+            import json
+            answer = orchestrator_response.get("answer", "")
+            return json.dumps({"text": answer, "content_type": "text"}), "text"
 
 
 # Global service instance

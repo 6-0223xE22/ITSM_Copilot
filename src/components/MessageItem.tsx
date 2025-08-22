@@ -137,7 +137,7 @@ const MessageItem: React.FC<MessageItemProps> = ({ message }) => {
   // Define the markdownStyles for reuse
   const markdownStyles = {
     '& h1, & h2, & h3, & h4, & h5, & h6': {
-      color: '#ffffff',
+      color: isUser ? '#ffffff' : '#333333',
       marginTop: '1rem',
       marginBottom: '0.5rem',
     },
@@ -146,7 +146,7 @@ const MessageItem: React.FC<MessageItemProps> = ({ message }) => {
     '& h3': { fontSize: '1.1rem' },
     '& p': { 
       marginBottom: '0.75rem',
-      color: '#f0f0f0',
+      color: isUser ? '#f0f0f0' : '#212121',
     },
     '& ul, & ol': {
       paddingLeft: '1.5rem',
@@ -154,21 +154,22 @@ const MessageItem: React.FC<MessageItemProps> = ({ message }) => {
     },
     '& li': {
       marginBottom: '0.25rem',
+      color: isUser ? '#f0f0f0' : '#212121',
     },
     '& code': {
-      backgroundColor: 'rgba(255, 255, 255, 0.1)',
+      backgroundColor: isUser ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.05)',
       padding: '0.1rem 0.3rem',
       borderRadius: '0.2rem',
     },
     '& pre': {
-      backgroundColor: 'rgba(255, 255, 255, 0.1)',
+      backgroundColor: isUser ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.05)',
       padding: '0.75rem',
       borderRadius: '0.3rem',
       overflowX: 'auto',
       marginBottom: '0.75rem',
     },
     '& a': {
-      color: '#10a37f',
+      color: isUser ? '#ffffff' : '#6366F1',
     }
   };
 
@@ -194,66 +195,78 @@ const MessageItem: React.FC<MessageItemProps> = ({ message }) => {
           {/* Avatar */}
           <Avatar
             sx={{
-              bgcolor: isUser ? 'primary.main' : 'secondary.main',
+              bgcolor: isUser ? '#6366F1' : '#F5F5F5',
               width: 28, // Smaller avatar
               height: 28, // Smaller avatar
+              color: isUser ? '#FFFFFF' : '#212121',
+              border: isUser ? 'none' : '1px solid #E0E0E0',
             }}
           >
-            {isUser ? <PersonIcon sx={{ fontSize: '1rem' }} /> : <BotIcon sx={{ fontSize: '1rem' }} />}
+            {isUser ? <PersonIcon sx={{ fontSize: '1rem' }} /> : <BotIcon sx={{ fontSize: '1rem', color: '#212121' }} />}
           </Avatar>
 
           {/* Message Content */}
-          <Box sx={{ minWidth: 0, flex: 1 }}>
-            <Paper
-              elevation={1}
+          <Paper
+            elevation={isUser ? 1 : 2}
+            sx={{
+              p: 1.5, // Reduced padding
+              background: isUser 
+                ? 'linear-gradient(135deg, #6366F1 0%, #3B82F6 100%)' // Gradient for user messages
+                : '#FFFFFF', // White for assistant messages
+              color: isUser ? '#ffffff' : '#212121', // White text for user, dark gray for assistant
+              borderRadius: 2, // More rounded corners
+              wordBreak: 'break-word',
+              border: isUser ? 'none' : '1px solid #E0E0E0', // Subtle border for assistant messages
+              boxShadow: isUser 
+                ? 'none' 
+                : '0 2px 4px rgba(0, 0, 0, 0.05)', // Light shadow for assistant messages
+            }}
+          >
+            {/* Message Header */}
+            <Box
               sx={{
-                p: 1.5, // Reduced padding
-                bgcolor: isUser ? '#2a5298' : '#333333', // Custom colors for better contrast
-                color: '#ffffff', // White text for both user and assistant
-                borderRadius: 1.5, // Slightly smaller radius
-                wordBreak: 'break-word',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                mb: 0.5, // Reduced bottom margin
               }}
             >
-              {/* Message Header */}
-              <Box
+              <Typography
+                variant="caption"
                 sx={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  mb: 0.5, // Reduced bottom margin
+                  fontWeight: 'bold',
+                  color: isUser ? '#ffffff' : '#212121', // Adjusted color based on sender
+                  fontSize: '0.7rem', // Smaller font size
                 }}
               >
+                {isUser ? 'You' : 'Assistant'}
+              </Typography>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                {isCSV && !parsedContent?.csv && (
+                  <Chip
+                    label="CSV"
+                    size="small"
+                    color="info"
+                    variant="outlined"
+                    sx={{ 
+                      height: 18, 
+                      fontSize: '0.65rem',
+                      borderColor: isUser ? '#FFFFFF' : '#6366F1',
+                      color: isUser ? '#FFFFFF' : '#6366F1', 
+                    }} // Smaller chip
+                  />
+                )}
                 <Typography
                   variant="caption"
                   sx={{
-                    fontWeight: 'bold',
-                    color: '#ffffff', // White text for better readability
+                    color: isUser ? 'rgba(255,255,255,0.7)' : 'rgba(0,0,0,0.6)', // Adjusted opacity based on sender
                     fontSize: '0.7rem', // Smaller font size
                   }}
                 >
-                  {isUser ? 'You' : 'Assistant'}
+                  {formatTimestamp(message.timestamp)}
                 </Typography>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                  {isCSV && !parsedContent?.csv && (
-                    <Chip
-                      label="CSV"
-                      size="small"
-                      color="info"
-                      variant="outlined"
-                      sx={{ height: 18, fontSize: '0.65rem' }} // Smaller chip
-                    />
-                  )}
-                  <Typography
-                    variant="caption"
-                    sx={{
-                      color: 'rgba(255,255,255,0.7)', // Semi-transparent white
-                      fontSize: '0.7rem', // Smaller font size
-                    }}
-                  >
-                    {formatTimestamp(message.timestamp)}
-                  </Typography>
-                </Box>
               </Box>
+            </Box>
 
             {/* Message Content */}
             {isUser ? (
@@ -275,7 +288,7 @@ const MessageItem: React.FC<MessageItemProps> = ({ message }) => {
                 <Typography
                   variant="body2"
                   sx={{
-                    color: '#ffffff',
+                    color: '#212121',
                     fontSize: '0.85rem',
                     marginBottom: '1rem',
                   }}
@@ -297,7 +310,7 @@ const MessageItem: React.FC<MessageItemProps> = ({ message }) => {
                   <Box sx={{ 
                     mb: parsedContent.count_message ? 1 : 2,
                     '& h1, & h2, & h3, & h4, & h5, & h6': {
-                      color: '#ffffff',
+                      color: isUser ? '#ffffff' : '#333333',
                       marginTop: '1rem',
                       marginBottom: '0.5rem',
                     },
@@ -306,7 +319,7 @@ const MessageItem: React.FC<MessageItemProps> = ({ message }) => {
                     '& h3': { fontSize: '1.1rem' },
                     '& p': { 
                       marginBottom: '0.75rem',
-                      color: '#f0f0f0',
+                      color: isUser ? '#f0f0f0' : '#212121',
                     },
                     '& ul, & ol': {
                       paddingLeft: '1.5rem',
@@ -314,21 +327,22 @@ const MessageItem: React.FC<MessageItemProps> = ({ message }) => {
                     },
                     '& li': {
                       marginBottom: '0.25rem',
+                      color: isUser ? '#f0f0f0' : '#212121',
                     },
                     '& code': {
-                      backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                      backgroundColor: isUser ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.05)',
                       padding: '0.1rem 0.3rem',
                       borderRadius: '0.2rem',
                     },
                     '& pre': {
-                      backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                      backgroundColor: isUser ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.05)',
                       padding: '0.75rem',
                       borderRadius: '0.3rem',
                       overflowX: 'auto',
                       marginBottom: '0.75rem',
                     },
                     '& a': {
-                      color: '#10a37f',
+                      color: isUser ? '#ffffff' : '#6366F1',
                     }
                   }}>
                     <ReactMarkdown 
@@ -343,14 +357,14 @@ const MessageItem: React.FC<MessageItemProps> = ({ message }) => {
                 {/* COUNT MESSAGE - With divider */}
                 {parsedContent.count_message && (
                   <Box sx={{ mt: 2, mb: parsedContent.csv ? 2 : 0 }}>
-                    <Divider sx={{ mb: 1.5, borderColor: 'rgba(255, 255, 255, 0.2)' }} />
+                    <Divider sx={{ mb: 1.5, borderColor: isUser ? 'rgba(255, 255, 255, 0.2)' : 'rgba(0, 0, 0, 0.1)' }} />
                     <Typography 
                       variant="body2"
                       sx={{
-                        color: '#f0f0f0',
+                        color: isUser ? '#f0f0f0' : '#212121',
                         fontSize: '0.85rem',
                         fontWeight: 'medium',
-                        backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                        backgroundColor: isUser ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.05)',
                         p: 1,
                         borderRadius: '0.3rem',
                       }}
@@ -365,7 +379,7 @@ const MessageItem: React.FC<MessageItemProps> = ({ message }) => {
               <Box 
                 sx={{ 
                   '& h1, & h2, & h3, & h4, & h5, & h6': {
-                    color: '#ffffff',
+                    color: isUser ? '#ffffff' : '#333333',
                     marginTop: '1rem',
                     marginBottom: '0.5rem',
                   },
@@ -374,7 +388,7 @@ const MessageItem: React.FC<MessageItemProps> = ({ message }) => {
                   '& h3': { fontSize: '1.1rem' },
                   '& p': { 
                     marginBottom: '0.75rem',
-                    color: '#f0f0f0',
+                    color: isUser ? '#f0f0f0' : '#212121',
                   },
                   '& ul, & ol': {
                     paddingLeft: '1.5rem',
@@ -382,21 +396,22 @@ const MessageItem: React.FC<MessageItemProps> = ({ message }) => {
                   },
                   '& li': {
                     marginBottom: '0.25rem',
+                    color: isUser ? '#f0f0f0' : '#212121',
                   },
                   '& code': {
-                    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                    backgroundColor: isUser ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.05)',
                     padding: '0.1rem 0.3rem',
                     borderRadius: '0.2rem',
                   },
                   '& pre': {
-                    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                    backgroundColor: isUser ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.05)',
                     padding: '0.75rem',
                     borderRadius: '0.3rem',
                     overflowX: 'auto',
                     marginBottom: '0.75rem',
                   },
                   '& a': {
-                    color: '#10a37f',
+                    color: isUser ? '#ffffff' : '#6366F1',
                   }
                 }}
               >
@@ -419,37 +434,44 @@ const MessageItem: React.FC<MessageItemProps> = ({ message }) => {
           )}
         </Box>
       </Box>
-    </Box>
-    
-    {/* Render CSV data in separate message if it exists in parsedContent */}
-    {!isUser && parsedContent && parsedContent.csv && (
-      <Box sx={{ mt: 2, display: 'flex', justifyContent: 'flex-start', mb: 1.5, maxWidth: '100%' }}>
-        <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', gap: 0.75, maxWidth: '85%' }}>
-          <Avatar sx={{ bgcolor: 'info.main', width: 28, height: 28 }}>
-            <BotIcon sx={{ fontSize: '1rem' }} />
-          </Avatar>
-          <Box sx={{ minWidth: 0, flex: 1 }}>
-            <Paper elevation={1} sx={{ p: 0.5, bgcolor: '#1e3a5f', color: '#ffffff', borderRadius: 1.5, wordBreak: 'break-word' }}>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.5, px: 1, pt: 0.75 }}>
-                <Typography variant="caption" sx={{ fontWeight: 'bold', color: '#ffffff', fontSize: '0.7rem' }}>
-                  Data Table
-                </Typography>
-                <Chip label="CSV" size="small" color="info" variant="outlined" sx={{ height: 18, fontSize: '0.65rem' }} />
-                <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.7rem' }}>
-                  {formatTimestamp(message.timestamp)}
-                </Typography>
-              </Box>
-              <Box sx={{ mt: 0.5 }}>
-                <DataTable 
-                  data={parsedContent.csv} 
-                  title={parsedContent.csv_title || "Incident Data"} 
-                />
-              </Box>
-            </Paper>
+      
+      {/* Render CSV data in separate message if it exists in parsedContent */}
+      {!isUser && parsedContent && parsedContent.csv && (
+        <Box sx={{ mt: 2, display: 'flex', justifyContent: 'flex-start', mb: 1.5, maxWidth: '100%' }}>
+          <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', gap: 0.75, maxWidth: '85%' }}>
+            <Avatar sx={{ bgcolor: '#F5F5F5', width: 28, height: 28, border: '1px solid #E0E0E0' }}>
+              <BotIcon sx={{ fontSize: '1rem', color: '#212121' }} />
+            </Avatar>
+            <Box sx={{ minWidth: 0, flex: 1 }}>
+              <Paper elevation={2} sx={{ 
+                p: 0.5, 
+                bgcolor: '#FFFFFF', 
+                color: '#212121', 
+                borderRadius: 2, 
+                border: '1px solid #E0E0E0',
+                boxShadow: '0 2px 4px rgba(0, 0, 0, 0.05)',
+                wordBreak: 'break-word' 
+              }}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.5, px: 1, pt: 0.75 }}>
+                  <Typography variant="caption" sx={{ fontWeight: 'bold', color: '#212121', fontSize: '0.7rem' }}>
+                    Data Table
+                  </Typography>
+                  <Chip label="CSV" size="small" color="info" variant="outlined" sx={{ height: 18, fontSize: '0.65rem', borderColor: '#6366F1', color: '#6366F1' }} />
+                  <Typography variant="caption" sx={{ color: 'rgba(0,0,0,0.6)', fontSize: '0.7rem' }}>
+                    {formatTimestamp(message.timestamp)}
+                  </Typography>
+                </Box>
+                <Box sx={{ mt: 0.5 }}>
+                  <DataTable 
+                    data={parsedContent.csv as string} 
+                    title={parsedContent.csv_title || "Incident Data"} 
+                  />
+                </Box>
+              </Paper>
+            </Box>
           </Box>
         </Box>
-      </Box>
-    )}
+      )}
     </>
   );
 };

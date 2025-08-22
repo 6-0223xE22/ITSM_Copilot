@@ -27,7 +27,7 @@ import {
   TextField,
 } from '@mui/material';
 import {
-  DownloadOutlined as DownloadIcon,
+  Download as DownloadIcon,
   BarChart as ChartIcon,
   FilterAlt as FilterIcon,
   Clear as ClearIcon,
@@ -80,6 +80,8 @@ const DataTable: React.FC<DataTableProps> = ({ data, title = 'Data Table' }) => 
   const [order, setOrder] = useState<Order>('asc');
   const [filterDialogOpen, setFilterDialogOpen] = useState(false);
   const [tempFilter, setTempFilter] = useState<Filter | null>(null);
+  // Track expanded cell with row and column indices
+  const [expandedCell, setExpandedCell] = useState<{rowIndex: number, columnId: string} | null>(null);
   
   // Parse CSV string to array if data is a string
   const parsedData = useMemo(() => {
@@ -140,10 +142,24 @@ const DataTable: React.FC<DataTableProps> = ({ data, title = 'Data Table' }) => 
         // URLs as clickable links
         if (typeof value === 'string' && (value.startsWith('http://') || value.startsWith('https://'))) {
           return (
-            <a href={value} target="_blank" rel="noopener noreferrer">
+            <a 
+              href={value} 
+              target="_blank" 
+              rel="noopener noreferrer" 
+              onClick={(e) => e.stopPropagation()}
+            >
               {value}
             </a>
           );
+        }
+        
+        // For JSON objects, pretty print them
+        if (typeof value === 'object' && value !== null) {
+          try {
+            return JSON.stringify(value, null, 2);
+          } catch (e) {
+            // If JSON stringification fails, fallback to default
+          }
         }
         
         return String(value);
@@ -425,12 +441,13 @@ const DataTable: React.FC<DataTableProps> = ({ data, title = 'Data Table' }) => 
     <Paper sx={{ 
       p: 2, 
       borderRadius: 2, 
-      boxShadow: 3,
-      bgcolor: '#1e1e2f', // Dark background
-      color: '#ffffff' // Light text
+      boxShadow: 1,
+      bgcolor: '#FFFFFF', // Light background
+      color: '#212121', // Dark text
+      border: '1px solid #E0E0E0' // Subtle border
     }}>
       <Box sx={{ mb: 2 }}>
-        <Typography variant="h5" sx={{ mb: 1, color: '#ffffff' }}>{title}</Typography>
+        <Typography variant="h5" sx={{ mb: 1, color: '#212121', fontWeight: 600 }}>{title}</Typography>
       </Box>
       
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 2, alignItems: 'center', justifyContent: 'space-between' }}>
@@ -447,9 +464,9 @@ const DataTable: React.FC<DataTableProps> = ({ data, title = 'Data Table' }) => 
                   color="primary"
                   sx={{ 
                     borderRadius: '4px',
-                    backgroundColor: '#2d2d46', // Dark chip background
-                    color: '#ffffff',
-                    borderColor: '#4c4c6a', // Subtle border
+                    backgroundColor: '#F5F5F5', // Light chip background
+                    color: '#212121',
+                    border: '1px solid #E0E0E0', // Subtle border
                     '& .MuiChip-label': { fontWeight: 500 }
                   }}
                 />
@@ -457,7 +474,7 @@ const DataTable: React.FC<DataTableProps> = ({ data, title = 'Data Table' }) => 
               <IconButton 
                 size="small" 
                 onClick={clearAllFilters}
-                sx={{ ml: 1, color: '#8a85ff' }}
+                sx={{ ml: 1, color: '#6366F1' }}
               >
                 <ClearIcon fontSize="small" />
               </IconButton>
@@ -469,14 +486,14 @@ const DataTable: React.FC<DataTableProps> = ({ data, title = 'Data Table' }) => 
           startIcon={<FilterIcon />}
           onClick={() => setFilterDialogOpen(true)}
           size="small"
-          sx={{ height: 32, bgcolor: '#3a3af1', '&:hover': { bgcolor: '#4a4af9' } }}
+          sx={{ height: 32, bgcolor: '#6366F1', '&:hover': { bgcolor: '#4F46E5' } }}
         >
           Add Filter
         </Button>
       </Box>
       
       <Box sx={{ width: '100%', overflow: 'hidden' }}>
-        <TableContainer sx={{ maxHeight: 600 }}>
+        <TableContainer sx={{ maxHeight: 600, overflow: 'auto' }}>
           <Table stickyHeader aria-label="sticky table">
             <TableHead>
               <TableRow>
@@ -485,9 +502,12 @@ const DataTable: React.FC<DataTableProps> = ({ data, title = 'Data Table' }) => 
                     key={column.id}
                     style={{ 
                       minWidth: column.minWidth, 
-                      backgroundColor: '#2d2d46', // Dark header background
-                      color: '#ffffff',
-                      fontWeight: 'bold' 
+                      backgroundColor: '#F5F5F5', // Light gray header background
+                      color: '#212121',
+                      fontWeight: 'bold',
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis'
                     }}
                     sortDirection={orderBy === column.id ? order : false}
                   >
@@ -497,12 +517,12 @@ const DataTable: React.FC<DataTableProps> = ({ data, title = 'Data Table' }) => 
                       onClick={() => handleRequestSort(column.id)}
                       sx={{ 
                         fontWeight: 'bold',
-                        color: '#ffffff', 
+                        color: '#212121', 
                         '&.MuiTableSortLabel-active': {
-                          color: '#8a85ff'
+                          color: '#6366F1'
                         },
                         '& .MuiTableSortLabel-icon': {
-                          color: '#8a85ff !important'
+                          color: '#6366F1 !important'
                         }
                       }}
                     >
@@ -523,22 +543,74 @@ const DataTable: React.FC<DataTableProps> = ({ data, title = 'Data Table' }) => 
                       tabIndex={-1} 
                       key={index}
                       sx={{ 
-                        '&:nth-of-type(odd)': { bgcolor: '#242436' }, // Striped rows
-                        '&:nth-of-type(even)': { bgcolor: '#1e1e2f' },
-                        '&:hover': { bgcolor: '#32324a !important' },
+                        '&:nth-of-type(odd)': { bgcolor: '#FFFFFF' }, // Striped rows
+                        '&:nth-of-type(even)': { bgcolor: '#FAFAFA' },
+                        '&:hover': { bgcolor: '#F5F5F5 !important' },
                       }}
                     >
                       {columns.map((column) => {
                         const value = row[column.id];
+                        const stringValue = String(value || '');
+                        const isLongContent = stringValue.length > 100;
+                        const isExpanded = expandedCell?.rowIndex === index && expandedCell?.columnId === column.id;
+                        
                         return (
                           <TableCell 
                             key={column.id}
                             sx={{ 
-                              color: '#ffffff',
-                              borderBottom: '1px solid #32324a' 
+                              color: '#212121',
+                              borderBottom: '1px solid #E0E0E0',
+                              maxWidth: isExpanded ? 'none' : (isLongContent ? '300px' : 'none'),
+                              cursor: isLongContent ? 'pointer' : 'default',
+                              position: 'relative',
+                              whiteSpace: isExpanded ? 'normal' : 'nowrap',
+                              overflow: isExpanded ? 'visible' : 'hidden',
+                              textOverflow: isExpanded ? 'clip' : 'ellipsis',
+                              padding: isLongContent && isExpanded ? '16px' : '8px 16px',
+                              '&:hover': isLongContent ? {
+                                backgroundColor: '#F5F5F5',
+                              } : {}
                             }}
+                            onClick={() => {
+                              if (isLongContent) {
+                                if (isExpanded) {
+                                  setExpandedCell(null);
+                                } else {
+                                  setExpandedCell({ rowIndex: index, columnId: column.id });
+                                }
+                              }
+                            }}
+                            title={isLongContent && !isExpanded ? "Click to expand" : ""}
                           >
-                            {column.format ? column.format(value) : value}
+                            {isExpanded && isLongContent && (
+                              <IconButton 
+                                size="small" 
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setExpandedCell(null);
+                                }}
+                                sx={{
+                                  position: 'absolute',
+                                  right: 4,
+                                  top: 4,
+                                  color: '#616161',
+                                  bgcolor: 'rgba(255,255,255,0.8)',
+                                  '&:hover': {
+                                    bgcolor: 'rgba(245,245,245,0.9)',
+                                  }
+                                }}
+                              >
+                                <ClearIcon fontSize="small" />
+                              </IconButton>
+                            )}
+                            <Box sx={{
+                              maxHeight: isExpanded ? 'none' : '100px',
+                              overflow: isExpanded ? 'visible' : 'hidden',
+                              textOverflow: isExpanded ? 'clip' : 'ellipsis',
+                              wordBreak: isExpanded ? 'break-word' : 'normal'
+                            }}>
+                              {column.format ? column.format(value) : value}
+                            </Box>
                           </TableCell>
                         );
                       })}
@@ -547,7 +619,7 @@ const DataTable: React.FC<DataTableProps> = ({ data, title = 'Data Table' }) => 
                 })}
               {filteredData.length === 0 && (
                 <TableRow style={{ height: 53 }}>
-                  <TableCell colSpan={columns.length} align="center" sx={{ color: '#a3a3b5' }}>
+                  <TableCell colSpan={columns.length} align="center" sx={{ color: '#757575' }}>
                     No data matching the filters
                   </TableCell>
                 </TableRow>
@@ -564,18 +636,18 @@ const DataTable: React.FC<DataTableProps> = ({ data, title = 'Data Table' }) => 
           onPageChange={handleChangePage}
           onRowsPerPageChange={handleChangeRowsPerPage}
           sx={{
-            color: '#ffffff',
+            color: '#212121',
             '.MuiTablePagination-selectLabel, .MuiTablePagination-displayedRows': {
-              color: '#a3a3b5'
+              color: '#757575'
             },
             '.MuiTablePagination-select': {
-              color: '#ffffff'
+              color: '#212121'
             },
             '.MuiTablePagination-selectIcon': {
-              color: '#8a85ff'
+              color: '#6366F1'
             },
             '.MuiTablePagination-actions': {
-              color: '#8a85ff'
+              color: '#6366F1'
             }
           }}
         />
@@ -585,8 +657,8 @@ const DataTable: React.FC<DataTableProps> = ({ data, title = 'Data Table' }) => 
             startIcon={<DownloadIcon />} 
             onClick={handleExportData}
             sx={{ 
-              bgcolor: '#3a3af1', 
-              '&:hover': { bgcolor: '#4a4af9' } 
+              bgcolor: '#6366F1', 
+              '&:hover': { bgcolor: '#4F46E5' } 
             }}
           >
             Export CSV
@@ -596,8 +668,8 @@ const DataTable: React.FC<DataTableProps> = ({ data, title = 'Data Table' }) => 
             startIcon={<ChartIcon />} 
             onClick={() => setChartDialogOpen(true)}
             sx={{ 
-              bgcolor: '#673ab7', 
-              '&:hover': { bgcolor: '#7e57c2' } 
+              bgcolor: '#3B82F6', 
+              '&:hover': { bgcolor: '#2563EB' } 
             }}
           >
             Visualize Data
@@ -616,29 +688,29 @@ const DataTable: React.FC<DataTableProps> = ({ data, title = 'Data Table' }) => 
         fullWidth
         PaperProps={{
           sx: {
-            bgcolor: '#1e1e2f',
-            color: '#ffffff',
+            bgcolor: '#FFFFFF',
+            color: '#212121',
             borderRadius: 2,
-            boxShadow: '0 8px 32px rgba(0, 0, 0, 0.5)',
+            boxShadow: '0 8px 32px rgba(0, 0, 0, 0.2)',
           }
         }}
       >
         <DialogTitle sx={{ 
-          bgcolor: '#2d2d46', 
-          color: 'white', 
+          bgcolor: '#F5F5F5', 
+          color: '#212121', 
           display: 'flex', 
           justifyContent: 'space-between', 
           alignItems: 'center'
         }}>
           <Typography variant="h6">Add Filter</Typography>
-          <IconButton size="small" onClick={() => setFilterDialogOpen(false)} sx={{ color: 'white' }}>
+          <IconButton size="small" onClick={() => setFilterDialogOpen(false)} sx={{ color: '#212121' }}>
             <ClearIcon />
           </IconButton>
         </DialogTitle>
         <DialogContent sx={{ pt: 3 }}>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
             <FormControl fullWidth>
-              <InputLabel sx={{ color: '#a3a3b5' }}>Column</InputLabel>
+              <InputLabel sx={{ color: '#757575' }}>Column</InputLabel>
               <Select
                 value={tempFilter?.id || ''}
                 onChange={(e) => setTempFilter(prev => ({ 
@@ -648,23 +720,23 @@ const DataTable: React.FC<DataTableProps> = ({ data, title = 'Data Table' }) => 
                 }))}
                 label="Column"
                 sx={{
-                  color: '#ffffff',
+                  color: '#212121',
                   '.MuiOutlinedInput-notchedOutline': {
-                    borderColor: '#4c4c6a',
+                    borderColor: '#E0E0E0',
                   },
                   '&:hover .MuiOutlinedInput-notchedOutline': {
-                    borderColor: '#6c6c8a',
+                    borderColor: '#BDBDBD',
                   },
                   '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                    borderColor: '#8a85ff',
+                    borderColor: '#6366F1',
                   },
                   '.MuiSelect-icon': {
-                    color: '#8a85ff',
+                    color: '#6366F1',
                   }
                 }}
                 MenuProps={{
                   PaperProps: {
-                    sx: { bgcolor: '#2d2d46', color: '#ffffff' }
+                    sx: { bgcolor: '#FFFFFF', color: '#212121' }
                   }
                 }}
               >
@@ -679,7 +751,7 @@ const DataTable: React.FC<DataTableProps> = ({ data, title = 'Data Table' }) => 
             {tempFilter?.id && (
               <>
                 <FormControl fullWidth>
-                  <InputLabel sx={{ color: '#a3a3b5' }}>Operator</InputLabel>
+                  <InputLabel sx={{ color: '#757575' }}>Operator</InputLabel>
                   <Select
                     value={tempFilter.operator}
                     onChange={(e) => setTempFilter(prev => ({ 
@@ -688,23 +760,23 @@ const DataTable: React.FC<DataTableProps> = ({ data, title = 'Data Table' }) => 
                     }))}
                     label="Operator"
                     sx={{
-                      color: '#ffffff',
+                      color: '#212121',
                       '.MuiOutlinedInput-notchedOutline': {
-                        borderColor: '#4c4c6a',
+                        borderColor: '#E0E0E0',
                       },
                       '&:hover .MuiOutlinedInput-notchedOutline': {
-                        borderColor: '#6c6c8a',
+                        borderColor: '#BDBDBD',
                       },
                       '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                        borderColor: '#8a85ff',
+                        borderColor: '#6366F1',
                       },
                       '.MuiSelect-icon': {
-                        color: '#8a85ff',
+                        color: '#6366F1',
                       }
                     }}
                     MenuProps={{
                       PaperProps: {
-                        sx: { bgcolor: '#2d2d46', color: '#ffffff' }
+                        sx: { bgcolor: '#FFFFFF', color: '#212121' }
                       }
                     }}
                   >
@@ -725,17 +797,17 @@ const DataTable: React.FC<DataTableProps> = ({ data, title = 'Data Table' }) => 
                     fullWidth
                     variant="outlined"
                     sx={{
-                      input: { color: '#ffffff' },
-                      label: { color: '#a3a3b5' },
+                      input: { color: '#212121' },
+                      label: { color: '#757575' },
                       '& .MuiOutlinedInput-root': {
                         '& fieldset': {
-                          borderColor: '#4c4c6a',
+                          borderColor: '#E0E0E0',
                         },
                         '&:hover fieldset': {
-                          borderColor: '#6c6c8a',
+                          borderColor: '#BDBDBD',
                         },
                         '&.Mui-focused fieldset': {
-                          borderColor: '#8a85ff',
+                          borderColor: '#6366F1',
                         },
                       },
                     }}
@@ -747,11 +819,11 @@ const DataTable: React.FC<DataTableProps> = ({ data, title = 'Data Table' }) => 
                   <Box sx={{ 
                     mt: 2, 
                     p: 2, 
-                    border: '1px solid #4c4c6a', 
+                    border: '1px solid #E0E0E0', 
                     borderRadius: 1, 
-                    bgcolor: '#242436' 
+                    bgcolor: '#F9FAFB' 
                   }}>
-                    <Typography variant="subtitle2" sx={{ color: '#a3a3b5', mb: 1 }}>
+                    <Typography variant="subtitle2" sx={{ color: '#616161', mb: 1 }}>
                       Common values in selected column:
                     </Typography>
                     <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
@@ -762,10 +834,11 @@ const DataTable: React.FC<DataTableProps> = ({ data, title = 'Data Table' }) => 
                           size="small"
                           onClick={() => setTempFilter(prev => ({ ...prev!, value }))}
                           sx={{
-                            bgcolor: tempFilter.value === value ? '#8a85ff' : '#2d2d46',
-                            color: tempFilter.value === value ? '#ffffff' : '#a3a3b5',
+                            bgcolor: tempFilter.value === value ? '#6366F1' : '#FFFFFF',
+                            color: tempFilter.value === value ? '#FFFFFF' : '#616161',
+                            border: tempFilter.value === value ? 'none' : '1px solid #E0E0E0',
                             '&:hover': {
-                              bgcolor: tempFilter.value === value ? '#7a75e9' : '#3d3d56',
+                              bgcolor: tempFilter.value === value ? '#4F46E5' : '#F5F5F5'
                             }
                           }}
                         />
@@ -777,10 +850,10 @@ const DataTable: React.FC<DataTableProps> = ({ data, title = 'Data Table' }) => 
             )}
           </Box>
         </DialogContent>
-        <DialogActions sx={{ p: 2, bgcolor: '#242436' }}>
+        <DialogActions sx={{ p: 2, bgcolor: '#F5F5F5' }}>
           <Button 
             onClick={() => setFilterDialogOpen(false)}
-            sx={{ color: '#a3a3b5' }}
+            sx={{ color: '#757575' }}
           >
             Cancel
           </Button>
@@ -789,9 +862,9 @@ const DataTable: React.FC<DataTableProps> = ({ data, title = 'Data Table' }) => 
             variant="contained"
             disabled={!tempFilter?.id || !tempFilter?.value}
             sx={{ 
-              bgcolor: '#3a3af1', 
-              '&:hover': { bgcolor: '#4a4af9' },
-              '&.Mui-disabled': { bgcolor: '#2d2d46', color: '#666676' } 
+              bgcolor: '#6366F1', 
+              '&:hover': { bgcolor: '#4F46E5' },
+              '&.Mui-disabled': { bgcolor: '#EEEEEE', color: '#9E9E9E' } 
             }}
           >
             Apply Filter
@@ -807,40 +880,40 @@ const DataTable: React.FC<DataTableProps> = ({ data, title = 'Data Table' }) => 
         fullWidth
         PaperProps={{
           sx: {
-            bgcolor: '#1e1e2f',
-            color: '#ffffff',
+            bgcolor: '#FFFFFF',
+            color: '#212121',
             borderRadius: 2,
-            boxShadow: '0 8px 32px rgba(0, 0, 0, 0.5)',
+            boxShadow: '0 8px 32px rgba(0, 0, 0, 0.2)',
           }
         }}
       >
-        <DialogTitle sx={{ bgcolor: '#2d2d46', color: 'white' }}>Advanced Data Visualization</DialogTitle>
+        <DialogTitle sx={{ bgcolor: '#F5F5F5', color: '#212121' }}>Advanced Data Visualization</DialogTitle>
         <DialogContent sx={{ pt: 3 }}>
           <Box sx={{ display: 'flex', gap: 2, mb: 3, flexWrap: 'wrap' }}>
             <FormControl sx={{ minWidth: 200 }}>
-              <InputLabel sx={{ color: '#a3a3b5' }}>Select Column</InputLabel>
+              <InputLabel sx={{ color: '#757575' }}>Select Column</InputLabel>
               <Select
                 value={chartColumn}
                 onChange={(e) => setChartColumn(e.target.value as string)}
                 label="Select Column"
                 sx={{
-                  color: '#ffffff',
+                  color: '#212121',
                   '.MuiOutlinedInput-notchedOutline': {
-                    borderColor: '#4c4c6a',
+                    borderColor: '#E0E0E0',
                   },
                   '&:hover .MuiOutlinedInput-notchedOutline': {
-                    borderColor: '#6c6c8a',
+                    borderColor: '#BDBDBD',
                   },
                   '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                    borderColor: '#8a85ff',
+                    borderColor: '#6366F1',
                   },
                   '.MuiSelect-icon': {
-                    color: '#8a85ff',
+                    color: '#6366F1',
                   }
                 }}
                 MenuProps={{
                   PaperProps: {
-                    sx: { bgcolor: '#2d2d46', color: '#ffffff' }
+                    sx: { bgcolor: '#FFFFFF', color: '#212121' }
                   }
                 }}
               >
@@ -853,29 +926,29 @@ const DataTable: React.FC<DataTableProps> = ({ data, title = 'Data Table' }) => 
             </FormControl>
             
             <FormControl sx={{ minWidth: 120 }}>
-              <InputLabel sx={{ color: '#a3a3b5' }}>Chart Type</InputLabel>
+              <InputLabel sx={{ color: '#757575' }}>Chart Type</InputLabel>
               <Select
                 value={chartType}
                 onChange={(e) => setChartType(e.target.value as ChartType)}
                 label="Chart Type"
                 sx={{
-                  color: '#ffffff',
+                  color: '#212121',
                   '.MuiOutlinedInput-notchedOutline': {
-                    borderColor: '#4c4c6a',
+                    borderColor: '#E0E0E0',
                   },
                   '&:hover .MuiOutlinedInput-notchedOutline': {
-                    borderColor: '#6c6c8a',
+                    borderColor: '#BDBDBD',
                   },
                   '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                    borderColor: '#8a85ff',
+                    borderColor: '#6366F1',
                   },
                   '.MuiSelect-icon': {
-                    color: '#8a85ff',
+                    color: '#6366F1',
                   }
                 }}
                 MenuProps={{
                   PaperProps: {
-                    sx: { bgcolor: '#2d2d46', color: '#ffffff' }
+                    sx: { bgcolor: '#FFFFFF', color: '#212121' }
                   }
                 }}
               >
@@ -888,16 +961,17 @@ const DataTable: React.FC<DataTableProps> = ({ data, title = 'Data Table' }) => 
           </Box>
           
           <Box sx={{ 
-            bgcolor: '#242436', 
+            bgcolor: '#FAFAFA', 
             p: 3, 
             borderRadius: 2,
-            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)'
+            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.05)',
+            border: '1px solid #E0E0E0'
           }}>
             {chartColumn && renderChart()}
             
             {chartColumn && (
               <Box sx={{ mt: 2, textAlign: 'center' }}>
-                <Typography variant="body2" sx={{ color: '#a3a3b5' }}>
+                <Typography variant="body2" sx={{ color: '#757575' }}>
                   Showing {chartType} chart for {chartColumn}. 
                   {generateChartData().length > 20 && " Limited to top 20 values for better visualization."}
                 </Typography>
@@ -906,20 +980,20 @@ const DataTable: React.FC<DataTableProps> = ({ data, title = 'Data Table' }) => 
             
             {!chartColumn && (
               <Box sx={{ textAlign: 'center', py: 8 }}>
-                <Typography variant="body1" sx={{ color: '#a3a3b5' }}>
+                <Typography variant="body1" sx={{ color: '#757575' }}>
                   Select a column to visualize data
                 </Typography>
               </Box>
             )}
           </Box>
         </DialogContent>
-        <DialogActions sx={{ p: 2, bgcolor: '#242436' }}>
+        <DialogActions sx={{ p: 2, bgcolor: '#F5F5F5' }}>
           <Button 
             onClick={() => setChartDialogOpen(false)} 
             variant="contained"
             sx={{ 
-              bgcolor: '#3a3af1', 
-              '&:hover': { bgcolor: '#4a4af9' } 
+              bgcolor: '#6366F1', 
+              '&:hover': { bgcolor: '#4F46E5' } 
             }}
           >
             Close

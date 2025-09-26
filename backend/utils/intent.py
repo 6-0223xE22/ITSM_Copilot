@@ -15,7 +15,9 @@ def intent(user_query: str):
     prompt = f"""You are an expert ITSM system intent classifier. Analyze the following user query and determine the most appropriate function to handle it.
 
 User Query: "{user_query}"
-
+For reference :
+If the number starts with INC it is an incident number.
+If the number starts with PRB it is a problem number.
 Available Functions:
 1. find_similarinc
    - Purpose: Find similar incidents based on an incident number

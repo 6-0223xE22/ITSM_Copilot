@@ -12,7 +12,6 @@ import {
 } from '@mui/material';
 import {
   Send as SendIcon,
-  AttachFile as AttachFileIcon,
   SmartToy as BotIcon,
 } from '@mui/icons-material';
 import { useChat } from '../contexts/ChatContext';
@@ -103,23 +102,23 @@ const ChatInterface: React.FC = () => {
 
   const suggestedActions = [
     {
-      title: "Check Incident Status",
-      subtitle: "Monitor and track incident resolution progress",
-      query: "Hi",
+      title: "Printing Issue Resolution",
+      subtitle: "Get help with printer-related problems",
+      query: "How to fix printing issue in the application?",
       icon: "🔍",
       color: "#ef4444"
     },
     {
-      title: "Show Similar Tickets",
-      subtitle: "Find related tickets and patterns",
-      query: "Hi",
-      icon: "�",
+      title: "File Verification Guide",
+      subtitle: "Check files in HOT FIX and PROD environments",
+      query: "How to ensure that required files are present in the HOT FIX and PROD environments before job execution ?\n",
+      icon: "📁",
       color: "#10b981"
     },
     {
-      title: "Find Linked Incidents",
-      subtitle: "Discover connected and related incidents",
-      query: "Hi",
+      title: "Linked Incidents Query",
+      subtitle: "Search for incidents linked to PRB0040671",
+      query: "List the linked incidents for PRB0040671",
       icon: "🔗",
       color: "#f59e0b"
     }
@@ -408,18 +407,6 @@ const ChatInterface: React.FC = () => {
               animation: 'slideInUp 0.6s ease-out',
             }}
           >
-            {/* Input Label */}
-            <Typography
-              variant="h6"
-              sx={{
-                color: '#082340',
-                mb: 2,
-                textAlign: 'center',
-                fontWeight: 500,
-              }}
-            >
-              How can I help you today?
-            </Typography>
 
             {/* Input Form */}
             <Box
@@ -472,20 +459,6 @@ const ChatInterface: React.FC = () => {
               
               {/* Action Buttons */}
               <Stack direction="row" spacing={1} alignItems="center">
-                <IconButton
-                  disabled={loading}
-                  sx={{
-                    color: '#b3b3b3',
-                    transition: 'all 0.3s ease',
-                    '&:hover': {
-                      backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                      color: '#ffffff',
-                    },
-                  }}
-                >
-                  <AttachFileIcon />
-                </IconButton>
-                
                 <Button
                   type="submit"
                   disabled={!inputMessage.trim() || loading}
@@ -518,17 +491,6 @@ const ChatInterface: React.FC = () => {
             </Box>
 
             {/* Helper Text */}
-            <Typography
-              variant="body2"
-              sx={{
-                color: '#666666',
-                textAlign: 'center',
-                mt: 2,
-                fontSize: '0.875rem',
-              }}
-            >
-              Tip: Try asking about incident management, service catalogs, change requests, or knowledge base articles
-            </Typography>
           </Box>
         </Box>
 
@@ -707,9 +669,6 @@ const ChatInterface: React.FC = () => {
             }}
           >
             <BotIcon sx={{ fontSize: 50, color: '#cccccc', mb: 1.5 }} />
-            <Typography variant="h6" sx={{ color: '#082340', mb: 0.75, fontSize: '1.1rem' }}>
-              How can I help you today?
-            </Typography>
             <Typography variant="body2" sx={{ color: '#666666', fontSize: '0.85rem' }}>
               I'm here to assist with your IT service needs
             </Typography>
@@ -809,20 +768,6 @@ const ChatInterface: React.FC = () => {
           />
           
           <Stack direction="row" spacing={1} alignItems="center">
-            <IconButton
-              disabled={loading}
-              sx={{
-                color: '#b3b3b3',
-                transition: 'all 0.3s ease',
-                '&:hover': {
-                  backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                  color: '#ffffff',
-                },
-              }}
-            >
-              <AttachFileIcon />
-            </IconButton>
-            
             <Button
               type="submit"
               disabled={!inputMessage.trim() || loading}

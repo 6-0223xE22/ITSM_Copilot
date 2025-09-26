@@ -64,6 +64,8 @@ Make sure context remains FOCUSED on Short Description
 - Policy numbers
 - Ticket IDs or timestamps
 - Any user or metadata identifiers
+- Date/time info
+- Any irrelevant details
 
 ✍️ Format:
 Return a clean 1–2 sentence summary focusing ONLY on the **core technical problem or fix**.
@@ -81,6 +83,8 @@ Ticket Fields:
 
     try:
         response = client.invoke(messages)
+        response = str(response.content).strip()
+        print(f"Generated Query: {response}")
         return str(response.content).strip()
     except Exception as e:
         return f"Failed to generate query: {e}"

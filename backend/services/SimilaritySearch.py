@@ -127,23 +127,24 @@ class SearchService:
             similar_incidents_df["Similarity_Score"] = similar_incidents_df["Number"].map(score_dict)
             
             # Sort by similarity score
-            similar_incidents_df = similar_incidents_df.sort_values("Similarity_Score", ascending=False)
+            similar_incidents_df = similar_incidents_df.sort_values("Similarity_Score", ascending=True)
             
             # Use LLM to further refine results based on semantic understanding
-            llm_filtered_ids = find_similar_incidents(similar_incidents_df, vector_query)
+            # llm_filtered_ids = find_similar_incidents(similar_incidents_df, vector_query)
             
-            # Filter the DataFrame to only include incidents identified by the LLM
-            if llm_filtered_ids and len(llm_filtered_ids) > 0:
-                final_result = similar_incidents_df[similar_incidents_df["Number"].isin(llm_filtered_ids)].copy()
-                print(f"Found {len(final_result)} similar incidents for {incident_number} after LLM filtering")
+            # # Filter the DataFrame to only include incidents identified by the LLM
+            # if llm_filtered_ids and len(llm_filtered_ids) > 0:
+            #     final_result = similar_incidents_df[similar_incidents_df["Number"].isin(llm_filtered_ids)].copy()
+            #     print(f"Found {len(final_result)} similar incidents for {incident_number} after LLM filtering")
                 
-                if final_result.empty:
-                    print("LLM filtering removed all results. Falling back to vector similarity results.")
-                    final_result = similar_incidents_df
-            else:
-                print("LLM filtering returned no results. Falling back to vector similarity results.")
-                final_result = similar_incidents_df
+            #     if final_result.empty:
+            #         print("LLM filtering removed all results. Falling back to vector similarity results.")
+            #         final_result = similar_incidents_df
+            # else:
+            #     print("LLM filtering returned no results. Falling back to vector similarity results.")
+            #     final_result = similar_incidents_df
             
+            final_result = similar_incidents_df
             # Filter to include only the default columns (if they exist in the DataFrame)
             available_columns = [col for col in self.DEFAULT_COLUMNS if col in final_result.columns]
             final_result = final_result[available_columns]

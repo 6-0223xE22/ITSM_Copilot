@@ -25,22 +25,32 @@ def find_similar_incidents(incidents_df: pd.DataFrame, user_query: str) -> List[
     # Convert DataFrame to dictionary representation
     incidents_json = incidents_list.to_dict('records')
 
-    prompt = f"""Compare this user query with the list of incidents and return ONLY the incident numbers that are similar or relevant.
+    prompt = f"""You are an expert IT analyst specializing in incident pattern recognition. Your task is to identify incidents that share similar technical problems, symptoms, or root causes with the user query.
 
 User Query: "{user_query}"
 
 Available Incidents:
 {json.dumps(incidents_json, indent=2)}
 
-Instructions:
-- Return ONLY the json of relevant INC numbers
-- If an incident's description matches the technical issue or resolution needed, include it
-- Return the response in this exact format:
+**Matching Criteria** (include incident if ANY of these apply):
+1. **Same technical problem type** (e.g., authentication issues, database errors, network connectivity)
+2. **Similar symptoms** (e.g., timeouts, crashes, access denied, slow performance)
+3. **Same system/component affected** (e.g., VPN, email, database, application)
+4. **Related error patterns** (e.g., connection failures, validation errors, sync issues)
+5. **Similar user impact** (e.g., unable to login, cannot access data, system unavailable)
+
+**Be INCLUSIVE rather than restrictive:**
+- Include incidents that might be related even if not exactly identical
+- Consider partial matches where the core technical issue is similar
+- Don't exclude incidents due to different specific details (user names, dates, etc.)
+- Focus on the underlying technical problem, not surface-level differences
+
+**Return format:**
 {{
-    "similar_incidents": ["INC123", "INC456"]
+    "similar_incidents": ["INC123", "INC456", "INC789"]
 }}
 
-Remember to include ONLY the incident numbers that are truly relevant to the query."""
+Remember: It's better to include potentially relevant incidents than to miss similar ones. Focus on technical similarity and problem patterns."""
 
     try:
         # Get LLM response

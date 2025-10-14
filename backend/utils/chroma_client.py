@@ -64,7 +64,7 @@ class ChromaClient:
         query_embedding = self.embedding_model.encode([query_text])[0]
 
         # Step 2: Retrieve more candidates for better coverage
-        initial = collection.query(query_embeddings=[query_embedding], n_results=75)  # Increased from 40
+        initial = collection.query(query_embeddings=[query_embedding], n_results=80)  # Increased from 40
 
         candidate_ids = initial.get("ids", [[]])[0]
         candidate_metas = initial.get("metadatas", [[]])[0]

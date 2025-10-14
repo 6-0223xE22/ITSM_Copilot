@@ -49,30 +49,31 @@ def llm_query(ticket: str) -> str:
     prompt = f"""
 You are an expert assistant working on IT incident tickets related to **Policy and Claim Management Applications** in the insurance domain.
 
-Your task is to generate a **concise, search-optimized query** suitable for semantic similarity search in a vector database.
+Your task is to extract and generalize the **core problem** from the close notes to create a search-optimized query for finding similar incidents.
 
-👉 Start with the **Short Description** as the context.
-👉 If it lacks detail, enrich it with:
-- Issue Description
-- Fix Description
-- Issue Category
-- Ticket Type
+**Instructions:**
+1. Focus ONLY on the **problem/issue** described in the close notes
+2. Ignore the resolution/fix details - we only want the problem
+3. Make the problem description **broad enough** to catch similar issues but **specific enough** to maintain focus
+4. Generalize technical details while preserving the core issue type
 
-Make sure context remains FOCUSED on Short Description
+**Example transformations:**
+- "User John couldn't access Policy ABC123 due to database timeout" → "Database timeout preventing policy access"
+- "Application crashed when processing claim for customer XYZ" → "Application crash during claim processing"
+- "Login failed for user due to LDAP authentication error" → "LDAP authentication failure preventing login"
 
 ❌ DO NOT include:
-- Policy numbers
-- Ticket IDs or timestamps
-- Any user or metadata identifiers
-- Date/time info
-- Any irrelevant details
+- User names, policy numbers, or specific identifiers
+- Resolution steps or fix details
+- Timestamps or dates
+- Environment-specific details (unless critical to the problem type)
 
 ✍️ Format:
-Return a clean 1–2 sentence summary focusing ONLY on the **core technical problem or fix**.
+Return a clean, generalized 5 to 10 words description of the **core technical problem only**.
 
 ---
 
-Ticket Fields:
+Close Notes:
 {ticket}
 """
 
@@ -83,9 +84,9 @@ Ticket Fields:
 
     try:
         response = client.invoke(messages)
-        response = str(response.content).strip()
-        print(f"Generated Query: {response}")
-        return str(response.content).strip()
+        query_result = str(response.content).strip()
+        print(f"Generated Query: {query_result}")
+        return query_result
     except Exception as e:
         return f"Failed to generate query: {e}"
 
@@ -120,9 +121,7 @@ def metadata(row: dict) -> str:
     Concatenate short description with selected metadata.
     """
     fields = [
-        f"Short Description: {row.get('Short description', '')}",
-        f"Close Notes: {row.get('Close notes', '')}",
-        f"Assignment Group: {row.get('Assignment group', '')}"
+        f"Close Notes: {row.get('Close notes', '')}"
     ]
     return " | ".join(f for f in fields if f)
 

@@ -3,6 +3,7 @@ import sys
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from config import client, embeddings, CSV_FILE_PATH, Problem_CSV_FILE_PATH, CHROMA_PERSIST_DIRECTORY
 import time
+import pickle
 from tqdm import tqdm
 # --- MODIFICATION: Import the official CSVLoader ---
 from langchain_community.document_loaders.csv_loader import CSVLoader
@@ -38,14 +39,26 @@ class ChatHistoryModel:
         """
         Loads or creates a vector store, handling large files by batching to avoid API rate limits.
         """
+        import logging
+        
         if os.path.exists(index_path):
             print(f"✅ Loading existing vector store from '{index_path}'...")
-            self.vector_store = FAISS.load_local(
-                index_path,
-                self.embeddings,
-                allow_dangerous_deserialization=True
-            )
-        else:
+            try:
+                self.vector_store = FAISS.load_local(
+                    index_path,
+                    self.embeddings,
+                    allow_dangerous_deserialization=True
+                )
+                logging.info("✅ FAISS index loaded successfully")
+            except (KeyError, AttributeError, pickle.UnpicklingError) as e:
+                logging.warning(f"⚠️ Failed to load existing FAISS index (likely Pydantic version mismatch): {e}")
+                logging.info("🔄 Deleting old index and regenerating with current Pydantic version...")
+                import shutil
+                shutil.rmtree(index_path)
+                # Set to None to trigger regeneration below
+                self.vector_store = None
+        
+        if not os.path.exists(index_path) or self.vector_store is None:
             print(f"🚫 No existing vector store found. Creating a new one...")
             
             # This call now uses the new _load_csv_as_documents method
@@ -79,19 +92,58 @@ class ChatHistoryModel:
         print("\n✅ RAG chain is ready.")
 
     def _build_rag_chain(self):
-        base_retriever = self.vector_store.as_retriever(search_type="similarity", search_kwargs={"k": 5})
-        contextualize_prompt = ChatPromptTemplate.from_messages([("system", "Given a chat history and the latest user question, formulate a standalone question which can be understood without the chat history. Do NOT answer the question, just reformulate it if needed and otherwise return it as is."), MessagesPlaceholder("chat_history"), ("human", "{input}"),])
-        history_aware_retriever = create_history_aware_retriever(self.llm, base_retriever, contextualize_prompt)
-        qa_prompt = ChatPromptTemplate.from_messages([("system", "You are an IT Ticket assistant for question-answering tasks. Use the following pieces of retrieved context to answer the question. If you don't know the answer, just say that you don't know.Answer from the data only.\n\nContext: {context}"), MessagesPlaceholder("chat_history"), ("human", "{input}"),])
-        Youtube_chain = create_stuff_documents_chain(self.llm, qa_prompt)
-        self.rag_chain = create_retrieval_chain(history_aware_retriever, Youtube_chain)
+        import logging
+        try:
+            logging.info("🔧 Step 1: Creating base retriever...")
+            base_retriever = self.vector_store.as_retriever(search_type="similarity", search_kwargs={"k": 5})
+            logging.info("✅ Base retriever created")
+            
+            logging.info("🔧 Step 2: Creating contextualize prompt...")
+            contextualize_prompt = ChatPromptTemplate.from_messages([("system", "Given a chat history and the latest user question, formulate a standalone question which can be understood without the chat history. Do NOT answer the question, just reformulate it if needed and otherwise return it as is."), MessagesPlaceholder("chat_history"), ("human", "{input}"),])
+            logging.info("✅ Contextualize prompt created")
+            
+            logging.info("🔧 Step 3: Creating history aware retriever...")
+            history_aware_retriever = create_history_aware_retriever(self.llm, base_retriever, contextualize_prompt)
+            logging.info("✅ History aware retriever created")
+            
+            logging.info("🔧 Step 4: Creating QA prompt...")
+            qa_prompt = ChatPromptTemplate.from_messages([("system", "You are an IT Ticket assistant for question-answering tasks. Use the following pieces of retrieved context to answer the question. If you don't know the answer, just say that you don't know.If data not available try to Answer from the web solutions precisely.\n\nContext: {context}"), MessagesPlaceholder("chat_history"), ("human", "{input}"),])
+            logging.info("✅ QA prompt created")
+            
+            logging.info("🔧 Step 5: Creating stuff documents chain...")
+            Youtube_chain = create_stuff_documents_chain(self.llm, qa_prompt)
+            logging.info("✅ Stuff documents chain created")
+            
+            logging.info("🔧 Step 6: Creating final retrieval chain...")
+            self.rag_chain = create_retrieval_chain(history_aware_retriever, Youtube_chain)
+            logging.info("✅ RAG chain fully created")
+        except Exception as e:
+            logging.error(f"❌ Error in _build_rag_chain at step: {e}")
+            raise
 
     def get_data(self, question):
-        if not self.rag_chain:
-            return "Please load documents first using `set_documents()`."
-        response = self.rag_chain.invoke({"input": question, "chat_history": self.chat_history})
-        self.chat_history.extend([HumanMessage(content=question), AIMessage(content=response["answer"])])
-        return response["answer"]
+        import logging
+        try:
+            if not self.rag_chain:
+                return "Please load documents first using `set_documents()`."
+            
+            logging.info(f"🔧 Invoking RAG chain with question: '{question}'")
+            logging.info(f"🔧 Chat history length: {len(self.chat_history)}")
+            
+            response = self.rag_chain.invoke({"input": question, "chat_history": self.chat_history})
+            
+            logging.info("✅ RAG chain invocation successful")
+            logging.info(f"🔧 Adding to chat history...")
+            
+            self.chat_history.extend([HumanMessage(content=question), AIMessage(content=response["answer"])])
+            
+            logging.info("✅ Chat history updated")
+            return response["answer"]
+        except Exception as e:
+            logging.error(f"❌ Error in get_data: {e}")
+            import traceback
+            traceback.print_exc()
+            raise
     
     def get_chat_history(self):
         return self.chat_history

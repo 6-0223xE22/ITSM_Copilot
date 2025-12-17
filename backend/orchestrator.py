@@ -350,8 +350,11 @@ class ITSMOrchestrator:
                 self.rag_model.setup_rag_chain_from_csv(CSV_FILE_PATH, index_path=self.faiss_index_path)
                 logging.info("✅ RAG chain setup complete!")
             
+            logging.info("🔧 Calling rag_model.get_data()...")
             # Get answer using the existing RAG model
             answer = self.rag_model.get_data(query)
+            logging.info("✅ Got answer from RAG model")
+            
             # Always return markdown for RAG queries
             return {
                 "status": "success",
@@ -359,7 +362,9 @@ class ITSMOrchestrator:
                 "return_type": return_type
             }
         except Exception as exc:
-            logging.error(f"Error processing RAG query: {exc}")
+            logging.error(f"❌ Error processing RAG query: {exc}")
+            import traceback
+            logging.error(f"Full traceback:\n{traceback.format_exc()}")
             return {
                 "status": "error",
                 "answer": f"Error processing RAG query: {str(exc)}",

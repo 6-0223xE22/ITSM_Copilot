@@ -47,14 +47,14 @@ class ITSMCoPilotService:
                 # Ensure we're returning a string, not a dict
                 if isinstance(error_message, dict):
                     import json
-                    return json.dumps({"text": "Error: " + json.dumps(error_message), "content_type": "text"}), "text"
-                return {"text": error_message, "content_type": "text"}, "text"
+                    return f"Error: {json.dumps(error_message)}", "text"
+                return error_message, "text"
         except Exception as e:
             import logging
             import json
             logging.error(f"Error in generate_response: {str(e)}")
             error_msg = f"An error occurred while processing your request: {str(e)}"
-            return json.dumps({"text": error_msg, "content_type": "text"}), "text"
+            return error_msg, "text"
         
         # Process based on return_type - but always return "text" as the content_type
         if return_type == "text" or return_type == "markdown":
@@ -71,9 +71,8 @@ class ITSMCoPilotService:
                 
                 # Check if the content is markdown and set proper content type
                 if return_type == "markdown":
-                    import json
-                    # Return as a JSON object with text key containing the markdown
-                    return json.dumps({"text": answer, "content_type": "markdown"}), "text"
+                    # Just return the markdown text as-is
+                    return answer, "text"
                     
             return answer, "text"  # Always use "text" content_type
         
@@ -92,23 +91,18 @@ class ITSMCoPilotService:
                         # Remove opening fence line and closing fence
                         answer = answer[first_newline:].rstrip("```").strip()
             
-            # Prepare the combined response
-            text_part = f"{answer}\n\n{count_message}" if count_message else answer
+            # Prepare the combined response as plain text
+            if csv_data:
+                text_part = f"{answer}\n\n{count_message}\n\nCSV Data:\n{csv_data}" if count_message else f"{answer}\n\nCSV Data:\n{csv_data}"
+            else:
+                text_part = f"{answer}\n\n{count_message}" if count_message else answer
             
-            # Convert to JSON and return as text type
-            import json
-            content = {
-                "text": text_part,
-                "csv": csv_data,
-                "content_type": "markdown" if return_type == "markdown_and_csv" else "text"
-            }
-            return json.dumps(content), "text"  # Always use "text" content_type
+            return text_part, "text"  # Always use "text" content_type
         
         else:
-            # Default fallback
-            import json
+            # Default fallback - just return the answer as plain text
             answer = orchestrator_response.get("answer", "")
-            return json.dumps({"text": answer, "content_type": "text"}), "text"
+            return str(answer), "text"
 
 
 # Global service instance

@@ -153,6 +153,17 @@ backend/services/faiss_ticket_index/
 faiss_index/
 *.faiss
 
+# Backup and temp editor files
+*.bak
+*.new
+*.orig
+*.swp
+*~
+
+# File copies (development artifacts)
+*copy*.*
+* copy *
+
 # Other common excludes
 __pycache__/
 *.pyc

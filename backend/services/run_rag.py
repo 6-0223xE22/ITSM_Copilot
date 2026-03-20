@@ -1,7 +1,7 @@
 """
 Run script for the RAG Pipeline
 
-This script demonstrates how to use the RAGPipeline class from RAG copy.py
+This script demonstrates how to use the RAGPipeline class from rag_pipeline.py
 """
 
 import os
@@ -10,20 +10,7 @@ import time
 # Add the parent directory to the path so we can import from config
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-# Import the RAGPipeline class - we need to use importlib because of the space in the filename
-import importlib.util
-import os
-
-# Get the full path to the RAG copy.py file
-rag_file_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "RAG copy.py")
-
-# Load the module
-spec = importlib.util.spec_from_file_location("rag_module", rag_file_path)
-rag_module = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(rag_module)
-
-# Now we can access the RAGPipeline class
-RAGPipeline = rag_module.RAGPipeline
+from rag_pipeline import RAGPipeline
 
 def main():
     print("Initializing RAG Pipeline...")

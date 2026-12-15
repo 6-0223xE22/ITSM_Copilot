@@ -34,7 +34,6 @@ sentence-transformers
 
 # Vector DB and Embeddings
 chromadb
-chroma-migrate
 faiss-cpu>=1.7.4
 
 # LangChain

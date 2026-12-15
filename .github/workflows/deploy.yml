@@ -1,0 +1,26 @@
+name: Package deployment ZIP
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Create deployment ZIP
+        run: git archive --format=zip --output=itsm-copilot.zip "$GITHUB_SHA"
+
+      - name: Upload deployment ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: itsm-copilot-deployment
+          path: itsm-copilot.zip

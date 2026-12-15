@@ -50,7 +50,7 @@ const App: React.FC = () => {
     <ThemeProvider theme={theme}>
       <CssBaseline />
       <AuthProvider>
-        <Router>
+        <Router basename={window.location.pathname.match(/^\/apps\/[^/]+/)?.[0] ?? ''}>
           <Routes>
             <Route path="/login" element={<SignIn />} />
             <Route
